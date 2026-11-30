@@ -1,0 +1,290 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+    --accent: #f26522;
+    color-scheme: light;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-white font-sans text-ink antialiased;
+    font-feature-settings: 'cv11', 'ss01';
+  }
+  ::selection {
+    background: #111827;
+    color: #fff;
+  }
+  :focus-visible {
+    outline: 2px solid #f26522;
+    outline-offset: 3px;
+    border-radius: 8px;
+  }
+  .on-dark :focus-visible {
+    outline-color: #fff;
+  }
+}
+
+@layer components {
+  .container-site {
+    @apply mx-auto w-full max-w-site px-5 sm:px-8 lg:px-12;
+  }
+  .h1 {
+    font-family: var(--font-inter-tight), var(--font-inter), system-ui, sans-serif;
+    font-size: clamp(1.75rem, 7vw, 4.2rem);
+    font-weight: 500;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+  }
+  @media (min-width: 640px) {
+    .h1 {
+      font-size: clamp(2.5rem, 5vw, 4.2rem);
+    }
+  }
+  .h2 {
+    font-family: var(--font-inter-tight), var(--font-inter), system-ui, sans-serif;
+    font-size: clamp(1.5rem, 4vw, 3.2rem);
+    font-weight: 500;
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+  }
+  .h3 {
+    font-family: var(--font-inter-tight), var(--font-inter), system-ui, sans-serif;
+    font-size: clamp(1.25rem, 2.2vw, 1.75rem);
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+  }
+  .body-lg {
+    @apply text-base leading-[1.6] text-muted sm:text-lg;
+  }
+  .label {
+    @apply text-[13px] leading-5 tracking-[0.01em] text-subtle sm:text-sm;
+  }
+  .prose-dw {
+    @apply text-base leading-[1.7] text-muted sm:text-lg;
+  }
+  .prose-dw h2 {
+    @apply mb-4 mt-12 text-2xl font-medium tracking-tight text-ink;
+  }
+  .prose-dw h3 {
+    @apply mb-3 mt-8 text-xl font-medium text-ink;
+  }
+  .prose-dw p {
+    @apply mb-5;
+  }
+  .prose-dw a {
+    @apply text-ink underline decoration-line underline-offset-4 hover:decoration-ink;
+  }
+  .prose-dw ul {
+    @apply mb-5 list-disc pl-6;
+  }
+  .prose-dw ol {
+    @apply mb-5 list-decimal pl-6;
+  }
+  .prose-dw li {
+    @apply mb-2;
+  }
+}
+
+/* ---------- Scroll reveal (progressive: content is visible without JS) ---------- */
+html.js [data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 24px, 0);
+  transition:
+    opacity 0.7s var(--ease),
+    transform 0.7s var(--ease);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+html.js [data-reveal].is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- Hero heading mask reveal ---------- */
+.mask-word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+.mask-word > span {
+  display: inline-block;
+  animation: rise 0.9s var(--ease) both;
+  animation-delay: var(--d, 0ms);
+}
+@keyframes rise {
+  from {
+    transform: translate3d(0, 105%, 0);
+  }
+  to {
+    transform: none;
+  }
+}
+/* Small screens: the hero heading is the LCP element, so it renders immediately (no entrance animation). */
+@media (max-width: 1023px) {
+  .mask-word {
+    overflow: visible;
+  }
+  .mask-word > span {
+    animation: none;
+  }
+}
+.fade-up {
+  animation: fadeUp 0.8s var(--ease) both;
+  animation-delay: var(--d, 0ms);
+}
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.fade-in {
+  animation: fadeIn 1.2s var(--ease) both;
+  animation-delay: var(--d, 0ms);
+}
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---------- Marquee ---------- */
+.marquee-track {
+  animation: marquee 38s linear infinite;
+}
+@keyframes marquee {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* ---------- Laptop screen auto-scroll ---------- */
+.screen-viewport {
+  container-type: size;
+}
+.screen-scroll {
+  animation: screenScroll 22s var(--ease) infinite alternate;
+  will-change: transform;
+}
+@keyframes screenScroll {
+  0%,
+  10% {
+    transform: translate3d(0, 0, 0);
+  }
+  90%,
+  100% {
+    transform: translate3d(0, calc(-100% + 100cqh), 0);
+  }
+}
+
+/* ---------- Typewriter caret ---------- */
+.caret {
+  animation: caret 0.9s steps(1) infinite;
+}
+@keyframes caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* ---------- Contact orb ---------- */
+.orb-spin {
+  animation: orbSpin 26s linear infinite;
+}
+.orb-spin-rev {
+  animation: orbSpin 34s linear infinite reverse;
+}
+@keyframes orbSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.orb-float {
+  animation: orbFloat 9s var(--ease) infinite alternate;
+}
+@keyframes orbFloat {
+  from {
+    transform: translate3d(0, -10px, 0);
+  }
+  to {
+    transform: translate3d(0, 10px, 0);
+  }
+}
+
+/* ---------- Grain (static, CSS only) ---------- */
+.grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+}
+
+/* ---------- Fluted glass (CSS approximation, used for panels & fallbacks) ---------- */
+.fluted {
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0px,
+    rgba(255, 255, 255, 0.28) 6px,
+    rgba(255, 255, 255, 0) 12px,
+    rgba(17, 24, 39, 0.05) 18px,
+    rgba(255, 255, 255, 0) 24px
+  );
+}
+
+/* ---------- Lenis ---------- */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ---------- Reduced motion: show everything, move nothing ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  html.js [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+  .marquee-track,
+  .screen-scroll,
+  .orb-spin,
+  .orb-spin-rev,
+  .orb-float,
+  .caret {
+    animation: none !important;
+  }
+}

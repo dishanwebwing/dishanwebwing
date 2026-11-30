@@ -68,7 +68,8 @@ export default function InsightPage({ params }: Params) {
       </PageHeader>
       <div className="container-site pb-24 sm:pb-32">
         <div className="prose-dw max-w-[68ch]">
-          <MDXRemote source={body} />
+          {/* v6 security defaults, kept explicit: posts are plain Markdown, so JS expressions stay blocked (CVE-2026-0969). */}
+          <MDXRemote source={body} options={{ blockJS: true, blockDangerousJS: true }} />
         </div>
         <div className="mt-16">
           <RollButton href="/contact" label="Start a project" variant="accent" />

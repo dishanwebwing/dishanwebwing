@@ -455,10 +455,11 @@ export function ContactCybernetic({
         />
       </div>
 
-      {/* Footer line: very bottom, spanning the site container, hairline above */}
+      {/* Footer line: very bottom, spanning the site container, hairline above.
+          #636A77 is #6B7280 a step deeper: 4.9:1 on #f3f1fb (WCAG AA for 13px text). */}
       <div ref={footRef} className="relative z-10 order-last lg:absolute lg:inset-x-0 lg:bottom-0">
         <div className="container-site">
-          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-t border-[rgba(17,24,39,0.08)] py-5 text-[13px] text-[#6B7280]">
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-t border-[rgba(17,24,39,0.08)] py-5 text-[13px] text-[#636A77]">
             <p>© 2026 {site.name}</p>
             <p className="flex items-center gap-2">
               {socials.map((s, i) => (

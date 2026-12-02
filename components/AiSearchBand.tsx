@@ -1,10 +1,18 @@
 import { home } from '@/data/site';
 
-/** Dark band: the SEO · AEO · GEO differentiator. */
-export function AiSearchBand() {
+/**
+ * Dark band: the SEO · AEO · GEO differentiator.
+ * `fadeTo` (home): a tighter bottom and a 120px gradient into the next section's colour instead of a hard edge.
+ */
+export function AiSearchBand({ fadeTo }: { fadeTo?: string }) {
   const { aiSearch } = home;
   return (
-    <section aria-labelledby="ai-heading" data-nav-theme="dark" className="on-dark bg-ink py-24 text-white sm:py-32">
+    <>
+    <section
+      aria-labelledby="ai-heading"
+      data-nav-theme="dark"
+      className={fadeTo ? 'on-dark bg-ink pb-12 pt-24 text-white sm:pb-16 sm:pt-32' : 'on-dark bg-ink py-24 text-white sm:py-32'}
+    >
       <div className="container-site grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
         <div>
           <h2 id="ai-heading" data-reveal className="h2 max-w-[14ch]">
@@ -38,5 +46,12 @@ export function AiSearchBand() {
         </ul>
       </div>
     </section>
+    {fadeTo && (
+      <div aria-hidden="true" className="relative h-[120px]" style={{ background: `linear-gradient(180deg, #111827 0%, ${fadeTo} 100%)` }}>
+        {/* the nav stays dark glass over the darker half of the fade */}
+        <div data-nav-theme="dark" className="h-1/2" />
+      </div>
+    )}
+    </>
   );
 }

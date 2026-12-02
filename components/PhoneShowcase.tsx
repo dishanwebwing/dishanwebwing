@@ -7,57 +7,129 @@ import { cn } from '@/lib/cn';
 
 type Shot = { slug: string; src: string; name: string };
 
+const SCROLL_MS = 6000; // slow scroll down each page
+const HOLD_MS = 700; // pause at the bottom before switching
+const FADE_MS = 600; // crossfade
+
 /**
- * A CSS phone that cycles through real client sites (phone screenshots) every 3s with a vertical slide.
- * Pauses off screen; reduced motion shows the first screen, still.
+ * A phone that slowly scrolls each client's mobile site, then crossfades to the next one.
+ * The next screenshot is mounted and loaded before the switch (never a blank screen); any shot that
+ * fails to load is dropped from the rotation. Pauses off screen; reduced motion shows one still frame.
  */
 export function PhoneShowcase({ shots, className }: { shots: Shot[]; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { margin: '0px 0px -10% 0px' });
-  const [i, setI] = useState(0);
+  const [failed, setFailed] = useState<string[]>([]);
+  const [loaded, setLoaded] = useState<string[]>([]);
+  const [cur, setCur] = useState(0);
+  const [prev, setPrev] = useState<string | null>(null);
   const [reduce, setReduce] = useState(false);
+  const [near, setNear] = useState(false);
+
+  const list = shots.filter((s) => !failed.includes(s.slug));
+  const current = list[cur % Math.max(1, list.length)];
+  const next = list.length > 1 ? list[(cur + 1) % list.length] : undefined;
+  const ready = (s?: Shot) => Boolean(s && loaded.includes(s.slug));
 
   useEffect(() => setReduce(window.matchMedia('(prefers-reduced-motion: reduce)').matches), []);
+  // Start fetching only when the panel gets close to the viewport.
   useEffect(() => {
-    if (reduce || !inView || shots.length < 2) return;
-    const t = window.setInterval(() => setI((v) => (v + 1) % shots.length), 3000);
-    return () => window.clearInterval(t);
-  }, [reduce, inView, shots.length]);
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => e?.isIntersecting && setNear(true), { rootMargin: '600px 0px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
-  const shot = shots[i];
+  // Advance after the scroll + hold, but only once the next screenshot is loaded.
+  useEffect(() => {
+    if (reduce || !inView || !ready(current) || !next) return;
+    let t: number;
+    const tryAdvance = () => {
+      if (ready(next)) {
+        setPrev(current!.slug);
+        setCur((c) => (c + 1) % list.length);
+      } else t = window.setTimeout(tryAdvance, 300);
+    };
+    t = window.setTimeout(tryAdvance, SCROLL_MS + HOLD_MS);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cur, inView, reduce, loaded, list.length]);
+
+  useEffect(() => {
+    if (!prev) return;
+    const t = window.setTimeout(() => setPrev(null), FADE_MS + 50);
+    return () => window.clearTimeout(t);
+  }, [prev]);
+
+  const onLoad = (slug: string) => setLoaded((l) => (l.includes(slug) ? l : [...l, slug]));
+  const onError = (slug: string) => setFailed((f) => (f.includes(slug) ? f : [...f, slug]));
+
+  // Layers: the outgoing shot (under), the current one (fading in on top), and the next one preloading.
+  const layers = [
+    ...(prev && prev !== current?.slug ? list.filter((s) => s.slug === prev) : []),
+    ...(current ? [current] : []),
+    ...(next && next.slug !== prev ? [next] : []),
+  ];
+
   return (
-    <div
-      ref={ref}
-      className={cn(
-        'relative grid place-items-center overflow-hidden rounded-card bg-[radial-gradient(120%_90%_at_15%_0%,#ffffff_0%,#ececec_45%,#d9dadd_100%)]',
-        className,
-      )}
-    >
-      <div aria-hidden="true" className="fluted absolute inset-0 opacity-70 [background-size:22px_100%]" />
-      {/* Phone */}
-      <div className="relative aspect-[390/844] h-[84%] rounded-[12%/5.6%] bg-[#0c0d10] p-[3.2%] shadow-[0_30px_60px_-24px_rgba(17,24,39,.45),inset_0_0_0_1px_rgba(255,255,255,.08)]">
-        <div className="relative h-full w-full overflow-hidden rounded-[9.5%/4.4%] bg-white">
-          <AnimatePresence initial={false} mode="popLayout">
-            {shot && (
-              <m.div
-                key={shot.slug}
-                className="absolute inset-0"
-                initial={{ y: '100%' }}
-                animate={{ y: 0 }}
-                exit={{ y: '-100%' }}
-                transition={{ duration: 0.7, ease: [0.32, 0.72, 0, 1] }}
-              >
-                <Image src={shot.src} alt={`${shot.name} on a phone`} fill sizes="160px" className="object-cover object-top" />
-              </m.div>
-            )}
-          </AnimatePresence>
-          <span aria-hidden="true" className="absolute left-1/2 top-[1.6%] z-10 h-[3.2%] w-[30%] -translate-x-1/2 rounded-full bg-[#0c0d10]" />
+    <div ref={ref} className={cn('relative grid place-items-center overflow-hidden rounded-card bg-[#F3F4F6]', className)}>
+      <div className="relative aspect-[390/844] h-[88%]">
+        {/* soft shadow underneath */}
+        <span aria-hidden="true" className="absolute -bottom-3 left-1/2 h-5 w-[86%] -translate-x-1/2 rounded-[50%] bg-ink/25 blur-md" />
+        {/* frame: thin bezel, 10px screen radius, notch */}
+        <div className="relative h-full w-full rounded-[14px] bg-[#0c0d10] p-[4px] shadow-[0_18px_36px_-18px_rgba(17,24,39,.55),inset_0_0_0_1px_rgba(255,255,255,.08)]">
+          <div className="relative h-full w-full overflow-hidden rounded-[10px] bg-[#e5e7eb] [container-type:size]">
+            {near &&
+              layers.map((s) => {
+                const isCurrent = s.slug === current?.slug;
+                const isNext = !isCurrent && s.slug === next?.slug && s.slug !== prev;
+                return (
+                  <div
+                    key={s.slug}
+                    aria-hidden={!isCurrent}
+                    className={cn('absolute inset-0', isCurrent && prev ? 'phone-fade-in' : '', isNext && 'invisible')}
+                    style={{ zIndex: isCurrent ? 2 : 1 }}
+                  >
+                    <Image
+                      src={s.src}
+                      alt={isCurrent ? `${s.name} website on a phone` : ''}
+                      width={390}
+                      height={1200}
+                      sizes="200px"
+                      loading="eager"
+                      onLoad={() => onLoad(s.slug)}
+                      onError={() => onError(s.slug)}
+                      className={cn(
+                        'block h-auto min-h-full w-full object-cover object-top',
+                        // keep the class on the outgoing shot so it stays scrolled while it fades out
+                        (isCurrent || s.slug === prev) && !reduce && ready(s) && 'phone-scroll',
+                      )}
+                      style={{ animationPlayState: inView ? 'running' : 'paused' }}
+                    />
+                  </div>
+                );
+              })}
+          </div>
+          <span aria-hidden="true" className="absolute left-1/2 top-[7px] z-10 h-[2.4%] w-[30%] -translate-x-1/2 rounded-full bg-[#0c0d10]" />
         </div>
       </div>
-      {shot && (
-        <p className="absolute bottom-3 left-4 right-4 truncate text-[12px] text-ink/70" aria-live="off">
-          {shot.name}
-        </p>
+
+      {current && (
+        <div className="absolute bottom-3 left-3 z-10 overflow-hidden rounded-full border border-white/70 bg-white/60 shadow-[0_4px_16px_-8px_rgba(17,24,39,.25)] backdrop-blur-md">
+          <AnimatePresence mode="wait" initial={false}>
+            <m.span
+              key={current.slug}
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.25 }}
+              className="block px-3 py-1 text-[12px] font-medium text-ink"
+            >
+              {current.name}
+            </m.span>
+          </AnimatePresence>
+        </div>
       )}
     </div>
   );

@@ -9,6 +9,12 @@ import { cn } from '@/lib/cn';
 
 const HEADLINE = "let's build something\nthat grows.";
 type Status = 'idle' | 'sending' | 'sent' | 'error';
+/** The clip fades in from a darker lavender over its first ~0.5s; the scene starts (and scrubs) from here. */
+const START = 0.6;
+/** The figure spans ~43.8%–94% of the frame width; its head starts ~7.8% from the top. The section
+ *  background (#f3f1fb) is the corner pixel of the frame at START, so the video melts into it. */
+const FIG_LEFT = 0.438;
+const FIG_TOP = 0.078;
 
 /** Typewriter: builds the string slice by slice once `enabled` (here: once the section is on screen). */
 function useTypewriter(text: string, speed = 38, startDelay = 600, enabled = true) {
@@ -62,7 +68,8 @@ export function ContactCybernetic({
   const sectionRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const columnRef = useRef<HTMLDivElement>(null);
-  const [shift, setShift] = useState(0);
+  const footRef = useRef<HTMLDivElement>(null);
+  const [box, setBox] = useState<{ w: number; h: number; b: number } | null>(null);
   const [inView, setInView] = useState(false);
   const [near, setNear] = useState(false);
   const [services, setServices] = useState<ContactOption[]>([]);
@@ -92,8 +99,13 @@ export function ContactCybernetic({
     const v = videoRef.current;
     if (!v || !near) return;
     let prevX: number | null = null;
-    let target = 0;
+    let target = START;
     let seeking = false;
+    const toStart = () => {
+      if (v.currentTime < START) v.currentTime = START;
+    };
+    if (v.readyState >= 1) toStart();
+    else v.addEventListener('loadedmetadata', toStart, { once: true });
     const onSeeked = () => {
       seeking = false;
       if (Math.abs(v.currentTime - target) > 0.01) {
@@ -110,7 +122,7 @@ export function ContactCybernetic({
       const delta = e.clientX - prevX;
       prevX = e.clientX;
       if (!v.duration || Number.isNaN(v.duration)) return;
-      target = Math.min(v.duration, Math.max(0, target + (delta / window.innerWidth) * 0.8 * v.duration));
+      target = Math.min(v.duration, Math.max(START, target + (delta / window.innerWidth) * 0.8 * v.duration));
       if (!seeking) {
         seeking = true;
         v.currentTime = target;
@@ -120,31 +132,41 @@ export function ContactCybernetic({
     if (inView) window.addEventListener('mousemove', onMove, { passive: true });
     return () => {
       v.removeEventListener('seeked', onSeeked);
+      v.removeEventListener('loadedmetadata', toStart);
       window.removeEventListener('mousemove', onMove);
     };
   }, [near, inView]);
 
-  // Desktop: the video covers the section anchored right/bottom. If the text column would reach the
-  // figure (it starts at ~43% of the frame width), slide the video right just enough to clear it.
+  // Desktop: size the video box (exact 16:9, object-fit contain, flush right, sitting on the footer line).
+  // Height = the smallest of: 82vh; keeping the head 64px below the nav; keeping the figure 32px clear of the
+  // text column. Smaller screens get a smaller figure, never a cropped one.
   useEffect(() => {
     const section = sectionRef.current;
     const column = columnRef.current;
     if (!section || !column) return;
-    const FIGURE_LEFT = 0.43; // measured across every frame of contact-figure.mp4
     const update = () => {
-      if (window.innerWidth < 1024) return setShift(0);
-      const W = section.clientWidth;
-      const H = Math.min(section.clientHeight, window.innerHeight);
-      const videoW = W / H > 16 / 9 ? W : (H * 16) / 9;
-      const figureLeft = W - videoW + FIGURE_LEFT * videoW;
-      const columnRight = column.getBoundingClientRect().right - section.getBoundingClientRect().left;
-      setShift(Math.round(Math.min(videoW * 0.3, Math.max(0, columnRight + 32 - figureLeft))));
+      if (window.innerWidth < 1024) return setBox(null);
+      const sr = section.getBoundingClientRect();
+      const W = sr.width;
+      const S = Math.max(section.clientHeight, window.innerHeight);
+      const foot = footRef.current?.offsetHeight ?? 60;
+      const navBottom = (document.querySelector('nav[aria-label=Main]')?.getBoundingClientRect().bottom ?? 68) + 64;
+      const columnRight = column.getBoundingClientRect().right - sr.left;
+      const byHeight = 0.82 * window.innerHeight;
+      const byHead = (S - foot - navBottom) / (1 - FIG_TOP);
+      const byText = ((W - columnRight - 32) / (1 - FIG_LEFT)) * (9 / 16);
+      const h = Math.max(240, Math.floor(Math.min(byHeight, byHead, byText)));
+      setBox({ w: Math.round((h * 16) / 9), h, b: foot });
     };
     update();
     const ro = new ResizeObserver(update);
     ro.observe(section);
     ro.observe(column);
-    return () => ro.disconnect();
+    window.addEventListener('resize', update);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', update);
+    };
   }, []);
 
   // Phones/tablets (< 1024px): normal looping playback.
@@ -154,7 +176,12 @@ export function ContactCybernetic({
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     v.autoplay = true;
     v.loop = true;
+    const skipFadeIn = () => {
+      if (v.currentTime < START) v.currentTime = START;
+    };
+    v.addEventListener('timeupdate', skipFadeIn);
     void v.play().catch(() => {});
+    return () => v.removeEventListener('timeupdate', skipFadeIn);
   }, [near]);
 
   const toggle = (opt: ContactOption) =>
@@ -194,10 +221,228 @@ export function ContactCybernetic({
       id="contact"
       data-nav-glass="dense"
       aria-labelledby="contact-heading"
-      className="relative flex flex-col overflow-x-hidden bg-white font-sans text-neutral-900 antialiased selection:bg-[#EAECE9] selection:text-[#1C2E1E] lg:block lg:min-h-screen lg:bg-[#eeeef8]"
+      className="relative flex flex-col overflow-x-hidden bg-[#f3f1fb] font-sans text-neutral-900 antialiased selection:bg-[#EAECE9] selection:text-[#1C2E1E] lg:block lg:min-h-screen"
     >
-      {/* Background video */}
-      <div className="pointer-events-none relative order-last aspect-square w-full overflow-hidden bg-neutral-50 md:aspect-video lg:absolute lg:inset-0 lg:z-0 lg:order-none lg:aspect-auto lg:h-full lg:bg-transparent">
+      {/* Content: vertically centred between the nav and the footer line, left edge on the nav logo */}
+      <div className="relative z-10 order-first lg:flex lg:min-h-screen lg:items-center lg:pb-[76px] lg:pt-[88px]">
+        <div className="container-site w-full pb-12 pt-12 lg:py-10">
+          <div ref={columnRef} className="w-full max-w-[560px] lg:max-w-[min(560px,44vw)] lg:pl-4">
+            <m.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.6 }}>
+              <Heading
+                id="contact-heading"
+                className="mb-6 w-full select-none whitespace-pre-wrap text-[44px] font-normal leading-[1.08] tracking-tight text-black md:text-[56px] lg:text-[68px]"
+              >
+                <span className="sr-only">{HEADLINE.replace('\n', ' ')}</span>
+                <span aria-hidden="true">
+                  {displayed}
+                  {!done && <span className="animate-blink ml-[2px] inline-block h-[1.1em] w-[2px] bg-black align-middle" />}
+                </span>
+              </Heading>
+            </m.div>
+
+            <m.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6, delay: 0.1 }}
+            >
+              <p className="mb-12 max-w-2xl text-lg font-normal leading-relaxed text-[#5A635A] md:text-xl">
+                Tell us about your business and goals, <br /> and we&rsquo;ll get back to you within one working day.
+              </p>
+            </m.div>
+
+            <m.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6, delay: 0.2 }}
+              className="max-w-2xl"
+            >
+              <fieldset>
+                <legend className="mb-2 text-2xl font-medium tracking-tight">What do you need?</legend>
+                <p className="mb-6 text-[#738273] opacity-85">Select all that apply</p>
+                <div className="flex flex-wrap gap-2.5">
+                  {contactOptions.map((opt) => {
+                    const on = services.includes(opt);
+                    return (
+                      <m.button
+                        key={opt}
+                        type="button"
+                        aria-pressed={on}
+                        onClick={() => toggle(opt)}
+                        whileTap={{ scale: 0.96 }}
+                        className={cn(
+                          'flex items-center gap-2 rounded-full px-5 py-3 text-sm font-medium transition-colors duration-200',
+                          on
+                            ? 'transform bg-[#1C2E1E] text-white shadow-md shadow-emerald-950/5'
+                            : 'border border-[#F1F3F1] bg-white text-[#1C2E1E] hover:bg-[#F1F3F1]/55',
+                        )}
+                      >
+                        <AnimatePresence initial={false}>
+                          {on && (
+                            <m.span
+                              key="check"
+                              initial={{ opacity: 0, scale: 0.4, y: -6 }}
+                              animate={{ opacity: 1, scale: 1, y: 0 }}
+                              exit={{ opacity: 0, scale: 0.4 }}
+                              transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+                              className="inline-flex"
+                            >
+                              <Check aria-hidden="true" className="size-4" strokeWidth={2.5} />
+                            </m.span>
+                          )}
+                        </AnimatePresence>
+                        {opt}
+                      </m.button>
+                    );
+                  })}
+                </div>
+              </fieldset>
+
+              <div className="mt-6" aria-live="polite">
+                <AnimatePresence mode="wait" initial={false}>
+                  {services.length === 0 ? (
+                    <m.p
+                      key="empty"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 0.5 }}
+                      exit={{ opacity: 0 }}
+                      className="text-xs italic"
+                    >
+                      Please click to select services above.
+                    </m.p>
+                  ) : (
+                    <m.div
+                      key="active"
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: 'auto' }}
+                      exit={{ opacity: 0, height: 0 }}
+                      transition={{ type: 'spring', stiffness: 260, damping: 28 }}
+                      className="overflow-hidden"
+                    >
+                      <div className="flex flex-col gap-3 rounded-2xl border border-[#F1F3F1] bg-[#FAFBF9] p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+                        <p className="text-[15px] text-[#1C2E1E]">
+                          Ready to enquire about: <span className="font-medium">{services.join(', ')}</span>
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => setShowForm(true)}
+                          aria-expanded={showForm}
+                          aria-controls="enquiry-form"
+                          className="inline-flex shrink-0 items-center gap-1.5 self-start text-xs font-semibold uppercase tracking-[0.12em] text-[#4D6D47] hover:opacity-70 sm:self-auto"
+                        >
+                          Let&rsquo;s Go <span aria-hidden="true">→</span>
+                        </button>
+                      </div>
+                    </m.div>
+                  )}
+                </AnimatePresence>
+              </div>
+
+              <AnimatePresence initial={false}>
+                {showForm && (
+                  <m.div
+                    key="form"
+                    id="enquiry-form"
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: 'auto' }}
+                    exit={{ opacity: 0, height: 0 }}
+                    transition={{ type: 'spring', stiffness: 220, damping: 30 }}
+                    className="overflow-hidden"
+                  >
+                    {status === 'sent' ? (
+                      <div role="status" className="mt-6 rounded-2xl border border-[#F1F3F1] bg-[#FAFBF9] p-6">
+                        <p className="text-lg font-medium text-[#1C2E1E]">Thank you — your enquiry is in.</p>
+                        <p className="mt-1 text-[15px] text-[#5A635A]">We reply within one working day.</p>
+                      </div>
+                    ) : (
+                      <form onSubmit={onSubmit} className="mt-6 grid gap-4 sm:grid-cols-2">
+                        <label className="text-[14px] font-medium text-[#1C2E1E]">
+                          Name
+                          <input
+                            name="name"
+                            required
+                            autoComplete="name"
+                            maxLength={120}
+                            className={inputCls}
+                            onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))}
+                          />
+                        </label>
+                        <label className="text-[14px] font-medium text-[#1C2E1E]">
+                          Email
+                          <input name="email" type="email" required autoComplete="email" maxLength={200} className={inputCls} />
+                        </label>
+                        <label className="text-[14px] font-medium text-[#1C2E1E]">
+                          Phone / WhatsApp
+                          <input name="phone" type="tel" autoComplete="tel" maxLength={40} className={inputCls} />
+                        </label>
+                        <label className="text-[14px] font-medium text-[#1C2E1E]">
+                          Website <span className="font-normal text-[#5A635A]">(optional)</span>
+                          <input name="website" type="url" inputMode="url" placeholder="https://" maxLength={200} className={inputCls} />
+                        </label>
+                        <label className="text-[14px] font-medium text-[#1C2E1E] sm:col-span-2">
+                          Message
+                          <textarea
+                            name="message"
+                            required
+                            rows={4}
+                            maxLength={4000}
+                            className={cn(inputCls, 'resize-y')}
+                            onChange={(e) => setDraft((d) => ({ ...d, message: e.target.value }))}
+                          />
+                        </label>
+                        <label aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+                          Company
+                          <input name="company" tabIndex={-1} autoComplete="off" />
+                        </label>
+                        <div className="flex flex-wrap items-center gap-x-6 gap-y-3 sm:col-span-2">
+                          <button
+                            type="submit"
+                            disabled={status === 'sending'}
+                            className="inline-flex h-12 items-center gap-2 rounded-full bg-[#1C2E1E] px-6 text-[15px] font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-60"
+                          >
+                            {status === 'sending' ? 'Sending…' : 'Send enquiry'} <span aria-hidden="true">→</span>
+                          </button>
+                          <a
+                            href={waText(services, draft)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex min-h-[44px] items-center text-[14px] text-[#4D6D47] underline underline-offset-4 hover:opacity-70"
+                          >
+                            Send on WhatsApp instead
+                          </a>
+                        </div>
+                        {status === 'error' && (
+                          <p role="alert" className="text-[14px] text-[#B42318] sm:col-span-2">
+                            {error}{' '}
+                            <a href={waText(services, draft)} target="_blank" rel="noopener noreferrer" className="underline">
+                              Message us on WhatsApp
+                            </a>{' '}
+                            or email{' '}
+                            <a href={`mailto:${site.email}`} className="underline">
+                              {site.email}
+                            </a>
+                            .
+                          </p>
+                        )}
+                      </form>
+                    )}
+                  </m.div>
+                )}
+              </AnimatePresence>
+
+            </m.div>
+          </div>
+        </div>
+      </div>
+
+      {/* Figure video. Desktop: exact 16:9 box (object-fit contain) flush right, sitting on the footer line,
+          sized so the head and shoulders always show and the figure never reaches the text.
+          Phones/tablets: a full-width block under the content. Soft edge masks melt it into the background. */}
+      <div
+        className="pointer-events-none relative order-last aspect-square w-full md:aspect-video lg:absolute lg:right-0 lg:z-0 lg:aspect-auto lg:w-auto"
+        style={box ? { width: box.w, height: box.h, bottom: box.b } : undefined}
+      >
         <video
           ref={videoRef}
           src={near ? video : undefined}
@@ -206,19 +451,14 @@ export function ContactCybernetic({
           playsInline
           preload="auto"
           aria-hidden="true"
-          // Desktop: covers the scene, anchored bottom-right, at most one screen tall. If the form makes the
-          // section taller, the space above is the section's #eeeef8 (the video's own background), so the
-          // figure keeps its scale instead of ballooning under the text.
-          className="block h-full w-full object-cover object-right lg:absolute lg:bottom-0 lg:left-0 lg:max-h-screen lg:object-right-bottom"
-          style={shift ? { objectPosition: `calc(100% + ${shift}px) 100%` } : undefined}
+          className="contact-video-mask block h-full w-full object-cover object-right lg:object-contain lg:object-right-bottom"
         />
       </div>
 
-      {/* Footer line. Desktop: pinned to the bottom of the scene, in the text column (never over the figure).
-          Phones/tablets: centred under the video. */}
-      <div className="order-last px-6 py-6 lg:absolute lg:inset-x-0 lg:bottom-6 lg:z-10 lg:py-0">
-        <div className="mx-auto w-full max-w-7xl lg:px-6">
-          <div className="flex flex-col items-center gap-1 text-[13px] text-[#5A635A] sm:flex-row sm:justify-center sm:gap-4 lg:max-w-[26rem] lg:justify-between xl:max-w-[32rem]">
+      {/* Footer line: very bottom, spanning the site container, hairline above */}
+      <div ref={footRef} className="relative z-10 order-last lg:absolute lg:inset-x-0 lg:bottom-0">
+        <div className="container-site">
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-t border-[rgba(17,24,39,0.08)] py-5 text-[13px] text-[#6B7280]">
             <p>© 2026 {site.name}</p>
             <p className="flex items-center gap-2">
               {socials.map((s, i) => (
@@ -227,226 +467,13 @@ export function ContactCybernetic({
                   <a
                     href={s.href}
                     {...(s.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                    className="inline-flex min-h-[44px] items-center hover:text-[#1C2E1E] lg:min-h-0"
+                    className="hover:text-[#111827]"
                   >
                     {s.label}
                   </a>
                 </span>
               ))}
             </p>
-          </div>
-        </div>
-      </div>
-
-      {/* Content */}
-      <div className="relative z-10 order-first flex w-full flex-col bg-white pb-8 lg:order-none lg:min-h-screen lg:bg-transparent lg:pb-0">
-        <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-6 py-12 lg:pb-20">
-          <div ref={columnRef} className="w-full lg:max-w-[26rem] xl:max-w-[32rem]">
-          <m.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.6 }}>
-            <Heading
-              id="contact-heading"
-              className="mb-8 w-full select-none whitespace-pre-wrap text-5xl font-normal leading-[1.08] tracking-tight text-black md:text-6xl lg:text-[76px]"
-            >
-              <span className="sr-only">{HEADLINE.replace('\n', ' ')}</span>
-              <span aria-hidden="true">
-                {displayed}
-                {!done && <span className="animate-blink ml-[2px] inline-block h-[1.1em] w-[2px] bg-black align-middle" />}
-              </span>
-            </Heading>
-          </m.div>
-
-          <m.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-          >
-            <p className="mb-14 max-w-2xl text-lg font-normal leading-relaxed text-[#5A635A] md:text-xl">
-              Tell us about your business and goals, <br /> and we&rsquo;ll get back to you within one working day.
-            </p>
-          </m.div>
-
-          <m.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="max-w-2xl"
-          >
-            <fieldset>
-              <legend className="mb-2 text-2xl font-medium tracking-tight">What do you need?</legend>
-              <p className="mb-8 text-[#738273] opacity-85">Select all that apply</p>
-              <div className="flex flex-wrap gap-2.5">
-                {contactOptions.map((opt) => {
-                  const on = services.includes(opt);
-                  return (
-                    <m.button
-                      key={opt}
-                      type="button"
-                      aria-pressed={on}
-                      onClick={() => toggle(opt)}
-                      whileTap={{ scale: 0.96 }}
-                      className={cn(
-                        'flex items-center gap-2 rounded-full px-5 py-3 text-sm font-medium transition-colors duration-200',
-                        on
-                          ? 'transform bg-[#1C2E1E] text-white shadow-md shadow-emerald-950/5'
-                          : 'border border-[#F1F3F1] bg-white text-[#1C2E1E] hover:bg-[#F1F3F1]/55',
-                      )}
-                    >
-                      <AnimatePresence initial={false}>
-                        {on && (
-                          <m.span
-                            key="check"
-                            initial={{ opacity: 0, scale: 0.4, y: -6 }}
-                            animate={{ opacity: 1, scale: 1, y: 0 }}
-                            exit={{ opacity: 0, scale: 0.4 }}
-                            transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-                            className="inline-flex"
-                          >
-                            <Check aria-hidden="true" className="size-4" strokeWidth={2.5} />
-                          </m.span>
-                        )}
-                      </AnimatePresence>
-                      {opt}
-                    </m.button>
-                  );
-                })}
-              </div>
-            </fieldset>
-
-            <div className="mt-6" aria-live="polite">
-              <AnimatePresence mode="wait" initial={false}>
-                {services.length === 0 ? (
-                  <m.p
-                    key="empty"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 0.5 }}
-                    exit={{ opacity: 0 }}
-                    className="text-xs italic"
-                  >
-                    Please click to select services above.
-                  </m.p>
-                ) : (
-                  <m.div
-                    key="active"
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: 'auto' }}
-                    exit={{ opacity: 0, height: 0 }}
-                    transition={{ type: 'spring', stiffness: 260, damping: 28 }}
-                    className="overflow-hidden"
-                  >
-                    <div className="flex flex-col gap-3 rounded-2xl border border-[#F1F3F1] bg-[#FAFBF9] p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-                      <p className="text-[15px] text-[#1C2E1E]">
-                        Ready to enquire about: <span className="font-medium">{services.join(', ')}</span>
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() => setShowForm(true)}
-                        aria-expanded={showForm}
-                        aria-controls="enquiry-form"
-                        className="inline-flex shrink-0 items-center gap-1.5 self-start text-xs font-semibold uppercase tracking-[0.12em] text-[#4D6D47] hover:opacity-70 sm:self-auto"
-                      >
-                        Let&rsquo;s Go <span aria-hidden="true">→</span>
-                      </button>
-                    </div>
-                  </m.div>
-                )}
-              </AnimatePresence>
-            </div>
-
-            <AnimatePresence initial={false}>
-              {showForm && (
-                <m.div
-                  key="form"
-                  id="enquiry-form"
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: 'auto' }}
-                  exit={{ opacity: 0, height: 0 }}
-                  transition={{ type: 'spring', stiffness: 220, damping: 30 }}
-                  className="overflow-hidden"
-                >
-                  {status === 'sent' ? (
-                    <div role="status" className="mt-6 rounded-2xl border border-[#F1F3F1] bg-[#FAFBF9] p-6">
-                      <p className="text-lg font-medium text-[#1C2E1E]">Thank you — your enquiry is in.</p>
-                      <p className="mt-1 text-[15px] text-[#5A635A]">We reply within one working day.</p>
-                    </div>
-                  ) : (
-                    <form onSubmit={onSubmit} className="mt-6 grid gap-4 sm:grid-cols-2">
-                      <label className="text-[14px] font-medium text-[#1C2E1E]">
-                        Name
-                        <input
-                          name="name"
-                          required
-                          autoComplete="name"
-                          maxLength={120}
-                          className={inputCls}
-                          onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))}
-                        />
-                      </label>
-                      <label className="text-[14px] font-medium text-[#1C2E1E]">
-                        Email
-                        <input name="email" type="email" required autoComplete="email" maxLength={200} className={inputCls} />
-                      </label>
-                      <label className="text-[14px] font-medium text-[#1C2E1E]">
-                        Phone / WhatsApp
-                        <input name="phone" type="tel" autoComplete="tel" maxLength={40} className={inputCls} />
-                      </label>
-                      <label className="text-[14px] font-medium text-[#1C2E1E]">
-                        Website <span className="font-normal text-[#5A635A]">(optional)</span>
-                        <input name="website" type="url" inputMode="url" placeholder="https://" maxLength={200} className={inputCls} />
-                      </label>
-                      <label className="text-[14px] font-medium text-[#1C2E1E] sm:col-span-2">
-                        Message
-                        <textarea
-                          name="message"
-                          required
-                          rows={4}
-                          maxLength={4000}
-                          className={cn(inputCls, 'resize-y')}
-                          onChange={(e) => setDraft((d) => ({ ...d, message: e.target.value }))}
-                        />
-                      </label>
-                      <label aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
-                        Company
-                        <input name="company" tabIndex={-1} autoComplete="off" />
-                      </label>
-                      <div className="flex flex-wrap items-center gap-x-6 gap-y-3 sm:col-span-2">
-                        <button
-                          type="submit"
-                          disabled={status === 'sending'}
-                          className="inline-flex h-12 items-center gap-2 rounded-full bg-[#1C2E1E] px-6 text-[15px] font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-60"
-                        >
-                          {status === 'sending' ? 'Sending…' : 'Send enquiry'} <span aria-hidden="true">→</span>
-                        </button>
-                        <a
-                          href={waText(services, draft)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex min-h-[44px] items-center text-[14px] text-[#4D6D47] underline underline-offset-4 hover:opacity-70"
-                        >
-                          Send on WhatsApp instead
-                        </a>
-                      </div>
-                      {status === 'error' && (
-                        <p role="alert" className="text-[14px] text-[#B42318] sm:col-span-2">
-                          {error}{' '}
-                          <a href={waText(services, draft)} target="_blank" rel="noopener noreferrer" className="underline">
-                            Message us on WhatsApp
-                          </a>{' '}
-                          or email{' '}
-                          <a href={`mailto:${site.email}`} className="underline">
-                            {site.email}
-                          </a>
-                          .
-                        </p>
-                      )}
-                    </form>
-                  )}
-                </m.div>
-              )}
-            </AnimatePresence>
-
-          </m.div>
           </div>
         </div>
       </div>

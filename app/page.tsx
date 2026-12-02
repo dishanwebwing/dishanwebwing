@@ -77,7 +77,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <AiSearchBand />
+      <AiSearchBand fadeTo="#f3f1fb" />
 
       <ContactCybernetic video="/assets/contact-figure.mp4" poster={publicAsset('assets/contact-figure.webp')} />
     </>

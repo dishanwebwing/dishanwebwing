@@ -213,6 +213,19 @@ html.js:not(.reveal-ready) [data-reveal] {
   }
 }
 
+/* ---------- Intro phone: slow scroll down the page, then crossfade ---------- */
+.phone-scroll {
+  animation: phoneScroll 6s var(--ease) forwards;
+}
+@keyframes phoneScroll {
+  to {
+    transform: translate3d(0, min(0px, calc(-100% + 100cqh)), 0);
+  }
+}
+.phone-fade-in {
+  animation: fadeIn 0.6s var(--ease) both;
+}
+
 /* ---------- Screens wall (about page) ---------- */
 .wall-col {
   animation: wallUp 48s linear infinite;
@@ -371,6 +384,26 @@ html.js:not(.reveal-ready) .draw [pathLength] {
   }
 }
 
+/* ---------- Contact figure video: soft edges so it melts into the section background ----------
+   Phones/tablets: the block is full width, so only the top and bottom edges meet the background.
+   Desktop: the box also has a free left edge. The head starts ~7.8% down, so the top fade stays above it. */
+.contact-video-mask {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 8%, #000 90%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 8%, #000 90%, transparent 100%);
+}
+@media (min-width: 1024px) {
+  .contact-video-mask {
+    -webkit-mask-image:
+      linear-gradient(to right, transparent 0, #000 18%),
+      linear-gradient(to bottom, transparent 0, #000 6%, #000 88%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-image:
+      linear-gradient(to right, transparent 0, #000 18%),
+      linear-gradient(to bottom, transparent 0, #000 6%, #000 88%, transparent 100%);
+    mask-composite: intersect;
+  }
+}
+
 /* ---------- Contact (Part C): typewriter cursor ---------- */
 @keyframes blink {
   0%,
@@ -522,6 +555,8 @@ html.lenis body {
   .hero-breathe,
   .ken-burns,
   .wall-col,
+  .phone-scroll,
+  .phone-fade-in,
   .draw *,
   .animate-blink,
   .rise-in,

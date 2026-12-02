@@ -1,7 +1,7 @@
-import { ContactScrub } from '@/components/ContactScrub';
+import { ContactSection } from '@/components/ContactSection';
 import { JsonLd } from '@/components/JsonLd';
 import { site } from '@/data/site';
-import { publicAsset } from '@/lib/assets';
+import { JOURNEY_SLUG, projectMedia, publicAsset } from '@/lib/assets';
 import { breadcrumbJsonLd } from '@/lib/jsonld';
 import { pageMetadata } from '@/lib/seo';
 
@@ -27,7 +27,12 @@ export default function ContactPage() {
         ]}
       />
       <div className="pt-16 lg:pt-0">
-        <ContactScrub video={publicAsset('assets/contact.mp4')} headingAs="h1" />
+        <ContactSection
+          video={publicAsset('assets/contact.mp4')}
+          poster={publicAsset('assets/contact-poster.webp')}
+          shot={projectMedia(JOURNEY_SLUG).card}
+          headingAs="h1"
+        />
       </div>
     </>
   );

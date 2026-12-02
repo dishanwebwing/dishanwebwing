@@ -85,7 +85,8 @@ export const home = {
   },
   contact: {
     heading: "let's build something\nthat grows.",
-    body: 'Tell us about your business and goals. We reply within one working day.',
+    /** The line break is kept on larger screens. */
+    body: ['Tell us about your business and goals,', 'and we’ll get back to you within one working day.'],
   },
   marquee: ['Book a free audit', 'Start a project'],
 } as const;

@@ -63,13 +63,13 @@ export function Typewriter({
 
   return createElement(
     as,
-    { ref, id, className: cn('whitespace-pre-line', className) },
+    { ref, id, className: cn('whitespace-pre-wrap', className) },
     <>
       {text.slice(0, count)}
       {typing && (
         <span
           aria-hidden="true"
-          className="caret relative -mr-[2px] inline-block h-[0.85em] w-[2px] translate-y-[0.1em] bg-current"
+          className="caret relative -mr-[2px] inline-block h-[1.1em] w-[2px] translate-y-[0.2em] bg-current"
         />
       )}
       <span className="opacity-0">{text.slice(count)}</span>

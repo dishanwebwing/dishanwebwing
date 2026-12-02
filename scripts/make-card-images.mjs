@@ -14,7 +14,8 @@ try {
   const { default: sharp } = await import('sharp');
   if (!fs.existsSync(dir)) process.exit(0);
   fs.mkdirSync(out, { recursive: true });
-  const files = fs.readdirSync(dir).filter((f) => f.endsWith('.webp'));
+  // Phone screenshots (<slug>-mobile.webp) are used as-is.
+  const files = fs.readdirSync(dir).filter((f) => f.endsWith('.webp') && !f.endsWith('-mobile.webp'));
   let made = 0;
   for (const f of files) {
     const src = path.join(dir, f);

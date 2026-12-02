@@ -1,7 +1,7 @@
 /**
  * Services, process steps, contact options and FAQs.
  */
-import type { ProjectService } from './projects';
+import type { Project, ProjectService } from './projects';
 
 export type Service = {
   slug: string;
@@ -9,6 +9,14 @@ export type Service = {
   short: string;
   description: string;
   tags: string[];
+};
+
+/** Which project-level services count towards each service on the services page. */
+export const serviceMatch: Record<string, (p: Project) => boolean> = {
+  'website-design-development': (p) => p.services.includes('website'),
+  'performance-advertising': (p) => p.services.includes('googleAds') || p.services.includes('metaAds'),
+  'social-media-management': (p) => p.services.includes('social'),
+  'business-profile-reputation': (p) => p.services.includes('gbp'),
 };
 
 export const services: Service[] = [

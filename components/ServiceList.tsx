@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { AnimatePresence, m, useMotionValue, useSpring } from 'framer-motion';
 import { Plus } from 'lucide-react';
 import { useId, useRef, useState } from 'react';
@@ -10,7 +11,18 @@ import { cn } from '@/lib/cn';
  * Minimal accordion list. Desktop: hover expands a row and a small preview card follows the cursor.
  * Touch/keyboard: tap or press to expand.
  */
-export function ServiceList({ services, headingLevel = 'h3' }: { services: Service[]; headingLevel?: 'h2' | 'h3' }) {
+type Preview = { src: string; name: string } | null;
+
+export function ServiceList({
+  services,
+  previews = {},
+  headingLevel = 'h3',
+}: {
+  services: Service[];
+  /** Per service slug: a client screenshot shown in the cursor card. */
+  previews?: Record<string, Preview>;
+  headingLevel?: 'h2' | 'h3';
+}) {
   const [active, setActive] = useState(0);
   const [hovering, setHovering] = useState(false);
   const listRef = useRef<HTMLUListElement>(null);
@@ -123,14 +135,24 @@ export function ServiceList({ services, headingLevel = 'h3' }: { services: Servi
             exit={{ opacity: 0, scale: 0.9 }}
             transition={{ duration: 0.3 }}
           >
-            <div className="overflow-hidden rounded-card bg-ink p-4 text-white shadow-2xl">
+            <div className="overflow-hidden rounded-card bg-ink p-3 text-white shadow-2xl">
               <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-[radial-gradient(120%_100%_at_20%_0%,#374151_0%,#111827_70%)]">
-                <div className="fluted absolute inset-0 opacity-40" />
-                <span className="absolute bottom-3 left-3 font-display text-4xl font-medium tracking-[-0.04em]">
+                {(() => {
+                  const pv = previews[services[active]?.slug ?? ''];
+                  return pv ? (
+                    <Image src={pv.src} alt="" fill sizes="220px" className="object-cover object-top" />
+                  ) : (
+                    <div className="fluted absolute inset-0 opacity-40" />
+                  );
+                })()}
+                <span className="absolute bottom-2 left-2 rounded-full bg-ink/80 px-2 py-0.5 font-display text-[13px] font-medium tracking-[-0.02em] backdrop-blur">
                   {String(active + 1).padStart(2, '0')}
                 </span>
               </div>
               <p className="mt-3 text-[13px] text-white/70">{services[active]?.short}</p>
+              {previews[services[active]?.slug ?? ''] && (
+                <p className="mt-1 truncate text-[12px] text-white/70">e.g. {previews[services[active]!.slug]!.name}</p>
+              )}
             </div>
           </m.div>
         )}

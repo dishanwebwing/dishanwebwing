@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { home } from '@/data/site';
 
-/** Infinite marquee CTA shown above the footer. The whole band links to /contact. */
+/** Infinite marquee CTA directly above the footer (the contact section flows into it). The whole band links to /contact. */
 export function Marquee() {
   const items = Array.from({ length: 4 }, () => home.marquee).flat();
   const row = (
@@ -15,7 +15,7 @@ export function Marquee() {
     </span>
   );
   return (
-    <div className="group relative overflow-hidden border-y border-line bg-white py-6 sm:py-8">
+    <div className="group relative overflow-hidden border-b border-line bg-white py-6 sm:py-8">
       <span
         aria-hidden="true"
         className="marquee-track flex w-max font-display text-[clamp(2rem,6vw,5rem)] font-medium leading-none tracking-[-0.03em] text-ink transition-opacity duration-500 group-hover:opacity-70"

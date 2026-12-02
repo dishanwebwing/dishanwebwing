@@ -36,6 +36,23 @@ export function RevealObserver() {
       },
       { rootMargin: '0px 0px -8% 0px', threshold: 0.12 },
     );
+    // At the very bottom of the page nothing can scroll higher, so reveal whatever is on screen
+    // (e.g. the footer wordmark, which may sit inside the observer's bottom margin).
+    let bottomRaf = 0;
+    const onScroll = () => {
+      if (bottomRaf) return;
+      bottomRaf = requestAnimationFrame(() => {
+        bottomRaf = 0;
+        if (window.scrollY + window.innerHeight < document.documentElement.scrollHeight - 4) return;
+        document.querySelectorAll('[data-reveal]:not(.is-visible)').forEach((el) => {
+          if (el.getBoundingClientRect().top < window.innerHeight) {
+            show(el);
+            io.unobserve(el);
+          }
+        });
+      });
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
     const scan = () =>
       document.querySelectorAll('[data-reveal]:not(.is-visible)').forEach((el) => io.observe(el));
     scan();
@@ -49,6 +66,8 @@ export function RevealObserver() {
       io.disconnect();
       mo.disconnect();
       cancelAnimationFrame(raf);
+      cancelAnimationFrame(bottomRaf);
+      window.removeEventListener('scroll', onScroll);
     };
   }, [pathname]);
 

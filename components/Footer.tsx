@@ -2,11 +2,16 @@ import Link from 'next/link';
 import { nav, site, socials } from '@/data/site';
 import { LogoMark } from './Logo';
 
+const stagger = (i: number) =>
+  ({ '--reveal-delay': `${i * 60}ms`, '--reveal-y': '16px', '--reveal-dur': '0.6s' }) as React.CSSProperties;
+
+/** Footer: links stagger up as it enters, with a large faded wordmark sliding up underneath. */
 export function Footer({ logoSrc }: { logoSrc: string | null }) {
+  const sitemap = [{ href: '/', label: 'Home' }, ...nav];
   return (
-    <footer className="bg-white">
+    <footer className="relative overflow-hidden bg-white">
       <div className="container-site grid gap-12 py-14 sm:py-16 lg:grid-cols-[1.2fr_1fr_1fr]">
-        <div>
+        <div data-reveal style={stagger(0)}>
           <Link href="/" aria-label={`${site.name} — home`} className="inline-flex items-center gap-3">
             <LogoMark src={logoSrc} className="h-10" />
             <span className="text-[17px] font-semibold tracking-tight">{site.name}</span>
@@ -15,10 +20,12 @@ export function Footer({ logoSrc }: { logoSrc: string | null }) {
           <p className="mt-4 text-[13px] text-subtle">{site.tagline}</p>
         </div>
         <nav aria-label="Footer">
-          <h2 className="label mb-4">Sitemap</h2>
+          <h2 data-reveal style={stagger(1)} className="label mb-4">
+            Sitemap
+          </h2>
           <ul className="grid grid-cols-2 gap-x-6">
-            {[{ href: '/', label: 'Home' }, ...nav].map((item) => (
-              <li key={item.href}>
+            {sitemap.map((item, i) => (
+              <li key={item.href} data-reveal style={stagger(2 + i)}>
                 <Link href={item.href} className="inline-flex min-h-[44px] items-center text-[15px] text-ink hover:text-muted">
                   {item.label}
                 </Link>
@@ -27,22 +34,24 @@ export function Footer({ logoSrc }: { logoSrc: string | null }) {
           </ul>
         </nav>
         <div>
-          <h2 className="label mb-4">Contact</h2>
+          <h2 data-reveal style={stagger(2)} className="label mb-4">
+            Contact
+          </h2>
           <ul>
-            <li>
+            <li data-reveal style={stagger(3)}>
               <a href={`mailto:${site.email}`} className="inline-flex min-h-[44px] items-center text-[15px] hover:text-muted">
                 {site.email}
               </a>
             </li>
-            <li>
+            <li data-reveal style={stagger(4)}>
               <a href={`tel:${site.phoneE164}`} className="inline-flex min-h-[44px] items-center text-[15px] hover:text-muted">
                 {site.phoneDisplay}
               </a>
             </li>
           </ul>
           <ul className="mt-2 flex flex-wrap gap-2">
-            {socials.map((s) => (
-              <li key={s.label}>
+            {socials.map((s, i) => (
+              <li key={s.label} data-reveal style={stagger(5 + i)}>
                 <a
                   href={s.href}
                   {...(s.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
@@ -59,6 +68,15 @@ export function Footer({ logoSrc }: { logoSrc: string | null }) {
         <p>© 2026 {site.name}. All rights reserved.</p>
         <p>{site.tagline}</p>
       </div>
+      {/* Decorative wordmark */}
+      <p
+        aria-hidden="true"
+        data-reveal
+        style={{ '--reveal-y': '18px', '--reveal-dur': '1.1s', '--reveal-delay': '120ms' } as React.CSSProperties}
+        className="container-site -mb-[0.12em] select-none font-display text-[clamp(64px,11.5vw,180px)] font-medium leading-[0.9] tracking-[-0.05em] text-ink/[.06]"
+      >
+        {site.name}
+      </p>
     </footer>
   );
 }

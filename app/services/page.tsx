@@ -6,7 +6,7 @@ import { ProcessLine } from '@/components/ProcessLine';
 import { RollButton } from '@/components/RollButton';
 import { SectionBadge } from '@/components/SectionBadge';
 import { projects } from '@/data/projects';
-import { faqs, services } from '@/data/services';
+import { faqs, serviceMatch, services } from '@/data/services';
 import { breadcrumbJsonLd, faqJsonLd } from '@/lib/jsonld';
 import { absoluteUrl, pageMetadata } from '@/lib/seo';
 
@@ -16,14 +16,6 @@ export const metadata = pageMetadata({
     'Website design and development, SEO, AEO and GEO, Google Ads and Meta Ads, social media management and Google Business Profile and reputation management.',
   path: '/services',
 });
-
-/** Which project-level services count towards each service on this page. */
-const serviceMatch: Record<string, (p: (typeof projects)[number]) => boolean> = {
-  'website-design-development': (p) => p.services.includes('website'),
-  'performance-advertising': (p) => p.services.includes('googleAds') || p.services.includes('metaAds'),
-  'social-media-management': (p) => p.services.includes('social'),
-  'business-profile-reputation': (p) => p.services.includes('gbp'),
-};
 
 export default function ServicesPage() {
   return (

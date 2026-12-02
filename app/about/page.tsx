@@ -1,12 +1,13 @@
-import { AbstractPanel } from '@/components/AbstractPanel';
 import { JsonLd } from '@/components/JsonLd';
 import { PageHeader } from '@/components/PageHeader';
+import { PhotoPanel } from '@/components/PhotoPanel';
+import { ScreensWall } from '@/components/ScreensWall';
 import { ProofNumbers } from '@/components/ProofNumbers';
 import { RollButton } from '@/components/RollButton';
 import { SectionBadge } from '@/components/SectionBadge';
 import { industries, projects } from '@/data/projects';
 import { about } from '@/data/site';
-import { publicAsset } from '@/lib/assets';
+import { findImage, projectMedia } from '@/lib/assets';
 import { breadcrumbJsonLd } from '@/lib/jsonld';
 import { pageMetadata } from '@/lib/seo';
 
@@ -17,6 +18,10 @@ export const metadata = pageMetadata({
 });
 
 export default function AboutPage() {
+  const aboutPhoto = findImage('assets/about-2');
+  const wall = projects
+    .map((p) => ({ slug: p.slug, name: p.name, src: projectMedia(p.slug).card }))
+    .filter((s): s is { slug: string; name: string; src: string } => Boolean(s.src));
   return (
     <>
       <JsonLd data={breadcrumbJsonLd([{ name: 'About', path: '/about' }])} />
@@ -24,13 +29,11 @@ export default function AboutPage() {
 
       <section aria-label="Studio" className="container-site pb-24 sm:pb-32">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16">
-          <AbstractPanel
-            variant="sphere"
-            src={publicAsset('assets/about-2.webp')}
-            alt="Dishan Web Wing studio"
-            sizes="(min-width:1024px) 58vw, 100vw"
-            className="aspect-[3/2]"
-          />
+          {aboutPhoto ? (
+            <PhotoPanel src={aboutPhoto} alt="Dishan Web Wing studio" sizes="(min-width:1024px) 58vw, 100vw" effect="kenburns" className="aspect-[3/2]" />
+          ) : (
+            <ScreensWall shots={wall} className="aspect-[3/2]" />
+          )}
           <div className="flex flex-col justify-end gap-5">
             {about.paragraphs.map((p, i) => (
               <p key={i} data-reveal className="body-lg">

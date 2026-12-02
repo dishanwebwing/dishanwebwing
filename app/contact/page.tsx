@@ -1,7 +1,7 @@
-import { ContactSection } from '@/components/ContactSection';
+import { ContactCybernetic } from '@/components/ContactCybernetic';
 import { JsonLd } from '@/components/JsonLd';
 import { site } from '@/data/site';
-import { JOURNEY_SLUG, projectMedia, publicAsset } from '@/lib/assets';
+import { publicAsset } from '@/lib/assets';
 import { breadcrumbJsonLd } from '@/lib/jsonld';
 import { pageMetadata } from '@/lib/seo';
 
@@ -27,12 +27,7 @@ export default function ContactPage() {
         ]}
       />
       <div className="pt-16 lg:pt-0">
-        <ContactSection
-          video={publicAsset('assets/contact.mp4')}
-          poster={publicAsset('assets/contact-poster.webp')}
-          shot={projectMedia(JOURNEY_SLUG).card}
-          headingAs="h1"
-        />
+        <ContactCybernetic video="/assets/contact-figure.mp4" poster={publicAsset('assets/contact-figure.webp')} headingAs="h1" />
       </div>
     </>
   );

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, Inter_Tight } from 'next/font/google';
+import { IBM_Plex_Mono, Inter, Inter_Tight } from 'next/font/google';
 import { Footer } from '@/components/Footer';
 import { JsonLd } from '@/components/JsonLd';
 import { Marquee } from '@/components/Marquee';
@@ -15,9 +15,17 @@ import './globals.css';
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
 const interTight = Inter_Tight({
   subsets: ['latin'],
-  weight: ['500', '600'],
+  weight: ['400', '500', '600'],
   variable: '--font-inter-tight',
   display: 'swap',
+});
+// Used only by the work ribbon and the services tiles, so it is not preloaded on every page.
+const plexMono = IBM_Plex_Mono({
+  subsets: ['latin'],
+  weight: ['400', '500'],
+  variable: '--font-plex-mono',
+  display: 'swap',
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -58,7 +66,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const logoSrc = publicAsset('assets/logo.svg') ?? publicAsset('assets/logo-mark.webp');
   return (
-    <html lang="en" className={`${inter.variable} ${interTight.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${inter.variable} ${interTight.variable} ${plexMono.variable}`} suppressHydrationWarning>
       <head>
         <script
           // Enables scroll-reveal styles only when JS runs, so content is never hidden without it.

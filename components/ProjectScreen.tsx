@@ -78,7 +78,8 @@ export function ProjectScreen({
   priority?: boolean;
   zoomOnHover?: boolean;
 }) {
-  if (media.video) {
+  // Recordings play in the case-study frame; cards and grids keep the still image (lighter pages).
+  if (media.video && scroll) {
     return (
       <video
         src={media.video}

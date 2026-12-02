@@ -71,7 +71,11 @@ export const home = {
     { value: 10, suffix: '+', label: 'Digital services' },
     { value: 100, suffix: '%', label: 'Mobile-first builds' },
   ],
-  services: { badge: 'What we do', heading: 'Everything a brand needs to be found, chosen and booked.' },
+  services: {
+    badge: 'What we do',
+    heading: 'Everything your brand needs to be found, chosen and booked.',
+    line: 'Websites, search, ads, social and reputation, planned together so each one makes the others work harder.',
+  },
   work: { badge: 'Featured client work', heading: 'Selected work', cta: 'View all 17 projects' },
   process: { badge: 'How we work', heading: 'A simple system that compounds.' },
   aiSearch: {

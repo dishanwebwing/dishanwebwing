@@ -122,12 +122,12 @@ export default function CaseStudyPage({ params }: Params) {
       </div>
 
       <div className="container-site grid gap-16 py-24 sm:py-32 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-x-16">
-        <h2 className="h2 text-ink">The brief</h2>
+        <h2 data-reveal className="h2 text-ink">The brief</h2>
         <p data-reveal className="body-lg max-w-[56ch] text-ink sm:text-xl">
           {project.brief}
         </p>
 
-        <h2 className="h2 text-ink">What we did</h2>
+        <h2 data-reveal className="h2 text-ink">What we did</h2>
         <ul className="divide-y divide-line border-y border-line">
           {project.services.map((s) => (
             <li key={s} data-reveal className="grid gap-2 py-6 sm:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] sm:gap-8">

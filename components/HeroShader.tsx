@@ -47,10 +47,14 @@ export function HeroShader() {
 
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-      {/* CSS backdrop: soft swirl highlights, fluted glass and grain */}
+      {/* CSS backdrop (all devices; the shader fades in over it on desktop): soft light pools and
+          a faint warm glow drifting slowly, then fluted glass and grain. Transform-only animations on
+          modest layers, so they stay on the compositor and stay cheap to rasterise on phones. */}
       <div className="absolute inset-0 bg-hero" />
-      <div className="orb-spin absolute -left-[20%] -top-[30%] h-[120%] w-[90%] rounded-full bg-[radial-gradient(closest-side,rgba(255,255,255,.95),rgba(255,255,255,0))] opacity-90" />
-      <div className="orb-spin-rev absolute -bottom-[40%] right-[-15%] h-[110%] w-[80%] rounded-full bg-[radial-gradient(closest-side,rgba(255,255,255,.85),rgba(255,255,255,0))]" />
+      <div className="hero-float-a absolute -left-[12%] -top-[6%] h-[60%] w-[72%] bg-[radial-gradient(closest-side,rgba(255,255,255,.98),rgba(255,255,255,0))]" />
+      <div className="hero-float-b absolute -right-[16%] bottom-[2%] h-[55%] w-[66%] bg-[radial-gradient(closest-side,rgba(255,255,255,.9),rgba(255,255,255,0))]" />
+      <div className="hero-float-c absolute left-[26%] top-[28%] h-[44%] w-[50%] bg-[radial-gradient(closest-side,rgba(17,24,39,.06),rgba(17,24,39,0))]" />
+      <div className="hero-breathe absolute right-[-10%] top-[8%] h-[70%] w-[60%] bg-[radial-gradient(closest-side,rgba(242,101,34,.14),rgba(242,101,34,0))]" />
       {mode === 'gpu' && <GpuLayer onUnavailable={() => setMode('canvas')} />}
       {mode === 'canvas' && <CanvasLayer />}
       {mode !== 'gpu' && (

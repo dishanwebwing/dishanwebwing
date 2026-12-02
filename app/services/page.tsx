@@ -62,8 +62,8 @@ export default function ServicesPage() {
                 className="grid scroll-mt-28 gap-6 border-b border-line py-12 sm:py-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,5fr)_minmax(0,6fr)] lg:gap-10"
               >
                 <span className="text-[13px] tabular-nums text-subtle">{String(i + 1).padStart(2, '0')}</span>
-                <h2 className="h2 text-ink">{s.name}</h2>
-                <div data-reveal>
+                <h2 data-reveal className="h2 text-ink">{s.name}</h2>
+                <div data-reveal style={{ '--reveal-delay': '100ms' } as React.CSSProperties}>
                   <p className="body-lg">{s.description}</p>
                   <ul className="mt-6 flex flex-wrap gap-2">
                     {s.tags.map((t) => (
@@ -91,7 +91,7 @@ export default function ServicesPage() {
       <section aria-labelledby="process-heading" className="bg-soft py-24 sm:py-32">
         <div className="container-site">
           <SectionBadge n={1} label="How we work" />
-          <h2 id="process-heading" className="h2 mt-8 max-w-[20ch] text-ink">
+          <h2 id="process-heading" data-reveal style={{ '--reveal-delay': '80ms' } as React.CSSProperties} className="h2 mt-8 max-w-[20ch] text-ink">
             A simple system that compounds.
           </h2>
           <ProcessLine />
@@ -104,7 +104,7 @@ export default function ServicesPage() {
         <div className="container-site grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
           <div>
             <SectionBadge n={2} label="FAQ" />
-            <h2 id="faq-heading" className="h2 mt-8 max-w-[14ch] text-ink">
+            <h2 id="faq-heading" data-reveal style={{ '--reveal-delay': '80ms' } as React.CSSProperties} className="h2 mt-8 max-w-[14ch] text-ink">
               Questions we hear most.
             </h2>
             <RollButton href="/contact" label="Ask us anything" variant="accent" className="mt-8" />

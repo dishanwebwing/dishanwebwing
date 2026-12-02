@@ -46,7 +46,7 @@ export default function AboutPage() {
       <section aria-labelledby="principles-heading" className="bg-soft py-24 sm:py-32">
         <div className="container-site">
           <SectionBadge n={1} label="What we believe" />
-          <h2 id="principles-heading" className="h2 mt-8 max-w-[20ch] text-ink">
+          <h2 id="principles-heading" data-reveal style={{ '--reveal-delay': '80ms' } as React.CSSProperties} className="h2 mt-8 max-w-[20ch] text-ink">
             Principles behind every project.
           </h2>
           <ul className="mt-12 grid gap-px overflow-hidden rounded-card border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
@@ -65,7 +65,7 @@ export default function AboutPage() {
         <div className="container-site grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
           <div>
             <SectionBadge n={2} label="Who we work with" />
-            <h2 id="industries-heading" className="h2 mt-8 max-w-[16ch] text-ink">
+            <h2 id="industries-heading" data-reveal style={{ '--reveal-delay': '80ms' } as React.CSSProperties} className="h2 mt-8 max-w-[16ch] text-ink">
               Four industries, one approach.
             </h2>
           </div>

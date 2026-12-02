@@ -164,9 +164,11 @@ export function ContactScrub({
             text={home.contact.heading}
             className="font-display text-[clamp(2.4rem,5.2vw,4.5rem)] font-medium leading-[1.02] tracking-[-0.035em] text-ink"
           />
-          <p className="body-lg mt-6 max-w-[42ch]">{home.contact.body}</p>
+          <p data-reveal style={{ '--reveal-delay': '160ms' } as React.CSSProperties} className="body-lg mt-6 max-w-[42ch]">
+            {home.contact.body}
+          </p>
 
-          <fieldset className="mt-10">
+          <fieldset data-reveal style={{ '--reveal-delay': '240ms' } as React.CSSProperties} className="mt-10">
             <legend className="text-[17px] font-medium text-ink">What do you need?</legend>
             <p className="label mt-1">Select all that apply</p>
             <ul className="mt-4 flex flex-wrap gap-2">

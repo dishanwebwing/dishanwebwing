@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
+import type { CSSProperties } from 'react';
 import { cn } from '@/lib/cn';
 
 type Variant = 'dark' | 'accent' | 'light';
@@ -10,6 +11,7 @@ type Common = {
   variant?: Variant;
   size?: Size;
   className?: string;
+  style?: CSSProperties;
   /** Accessible label when the visible text needs more context. */
   ariaLabel?: string;
 };
@@ -32,7 +34,7 @@ const variants: Record<Variant, { root: string; circle: string }> = {
  * Signature pill button: the label rolls up on hover and the arrow turns -45°.
  */
 export function RollButton(props: LinkProps | ButtonProps) {
-  const { label, variant = 'dark', size = 'md', className, ariaLabel } = props;
+  const { label, variant = 'dark', size = 'md', className, style, ariaLabel } = props;
   const v = variants[variant];
   const classes = cn(
     'group inline-flex shrink-0 items-center justify-between gap-3 rounded-full font-medium transition-colors duration-500 ease-brand disabled:cursor-not-allowed disabled:opacity-60',
@@ -68,13 +70,13 @@ export function RollButton(props: LinkProps | ButtonProps) {
   if (props.href !== undefined) {
     if (props.external) {
       return (
-        <a href={props.href} target="_blank" rel="noopener noreferrer" className={classes} aria-label={ariaLabel}>
+        <a href={props.href} target="_blank" rel="noopener noreferrer" className={classes} style={style} aria-label={ariaLabel}>
           {inner}
         </a>
       );
     }
     return (
-      <Link href={props.href} className={classes} aria-label={ariaLabel}>
+      <Link href={props.href} className={classes} style={style} aria-label={ariaLabel}>
         {inner}
       </Link>
     );
@@ -85,6 +87,7 @@ export function RollButton(props: LinkProps | ButtonProps) {
       onClick={props.onClick}
       disabled={props.disabled}
       className={classes}
+      style={style}
       aria-label={ariaLabel}
     >
       {inner}

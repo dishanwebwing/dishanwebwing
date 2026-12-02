@@ -55,6 +55,8 @@ export function ProofNumbers({ className }: { className?: string }) {
           {home.proof.map((item, i) => (
             <div
               key={item.label}
+              data-reveal
+              style={{ '--reveal-delay': `${i * 90}ms` } as React.CSSProperties}
               className={cn(
                 'flex flex-col-reverse gap-2 px-4 py-8 sm:px-8 sm:py-10',
                 i % 2 === 1 && 'border-l border-line',

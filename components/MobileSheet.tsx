@@ -53,7 +53,7 @@ export function MobileSheet({
         aria-hidden="true"
         onClick={onClose}
         className={cn(
-          'absolute inset-0 bg-black/60 transition-opacity duration-500 ease-sheet',
+          'absolute inset-0 bg-ink/40 transition-opacity duration-500 ease-sheet',
           open ? 'opacity-100' : 'opacity-0',
         )}
       />
@@ -63,7 +63,8 @@ export function MobileSheet({
         aria-modal="true"
         aria-label="Menu"
         className={cn(
-          'absolute inset-x-2 bottom-2 rounded-[28px] bg-white px-6 pb-6 pt-3 shadow-2xl transition-transform duration-500 ease-sheet will-change-transform',
+          // Glass sheet: a stronger white than the bar so 13–15px text stays AA over the dimmed page.
+          'glass glass-sheet absolute inset-x-2 bottom-2 rounded-[28px] px-6 pb-6 pt-3 transition-transform duration-500 ease-sheet will-change-transform',
           open ? 'translate-y-0' : 'translate-y-[calc(100%+1rem)]',
         )}
       >

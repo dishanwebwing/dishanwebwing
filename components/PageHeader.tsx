@@ -19,7 +19,7 @@ export function PageHeader({
   return (
     <header className={cn('container-site pb-12 pt-32 sm:pb-16 sm:pt-40', className)}>
       {crumbs && (
-        <nav aria-label="Breadcrumb" className="mb-8">
+        <nav aria-label="Breadcrumb" className="fade-up mb-8">
           <ol className="flex flex-wrap items-center gap-2 text-[13px] text-subtle">
             <li>
               <Link href="/" className="hover:text-ink">
@@ -43,8 +43,15 @@ export function PageHeader({
           </ol>
         </nav>
       )}
-      <h1 className="h1 max-w-[22ch] text-ink">{title}</h1>
-      {lead && <div className="body-lg mt-6 max-w-[56ch]">{lead}</div>}
+      {/* The H1 and lead are LCP candidates: they slide in but stay fully opaque from the first frame. */}
+      <h1 className="rise-in h1 max-w-[22ch] text-ink" style={{ '--d': '60ms' } as React.CSSProperties}>
+        {title}
+      </h1>
+      {lead && (
+        <div className="rise-in body-lg mt-6 max-w-[56ch]" style={{ '--d': '160ms' } as React.CSSProperties}>
+          {lead}
+        </div>
+      )}
       {children}
     </header>
   );

@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { AnimatePresence, m } from 'framer-motion';
 import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { home } from '@/data/site';
 import { serviceLabels, type Project } from '@/data/projects';
 import type { ProjectMedia } from '@/lib/assets';
@@ -20,7 +20,7 @@ function Heading({ id }: { id?: string }) {
   return (
     <>
       <SectionBadge n={3} label={home.work.badge} />
-      <h2 id={id} className="h2 mt-6 text-ink">
+      <h2 id={id} data-reveal style={{ '--reveal-delay': '80ms' } as CSSProperties} className="h2 mt-6 text-ink">
         {home.work.heading}
       </h2>
     </>
@@ -253,7 +253,7 @@ export function LaptopShowcase({ items, total }: { items: Item[]; total: number 
         <div className="container-site">
           <Heading />
         </div>
-        <ul aria-label="Featured projects" className="no-scrollbar mt-10 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-2 sm:scroll-px-8 sm:px-8">
+        <ul aria-label="Featured projects" data-reveal style={{ '--reveal-delay': '160ms' } as CSSProperties} className="no-scrollbar mt-10 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-2 sm:scroll-px-8 sm:px-8">
           {items.map(({ project: p, media }) => (
             <li key={p.slug} className="w-[86%] shrink-0 snap-start sm:w-[62%]">
               <Link href={`/work/${p.slug}`} className="group block">

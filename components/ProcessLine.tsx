@@ -67,7 +67,12 @@ export function ProcessLine() {
       {processSteps.map((step, i) => {
         const on = i < reached;
         return (
-          <li key={step.title} className="relative">
+          <li
+            key={step.title}
+            data-reveal
+            style={{ '--reveal-delay': `${i * 90}ms` } as React.CSSProperties}
+            className="relative"
+          >
             <span
               aria-hidden="true"
               className={cn(

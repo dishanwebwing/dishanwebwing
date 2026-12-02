@@ -14,7 +14,7 @@ export function SectionBadge({
 }) {
   const dark = tone === 'dark';
   return (
-    <div className={cn('flex items-center gap-2', className)}>
+    <div data-reveal className={cn('flex items-center gap-2', className)}>
       <span
         aria-hidden="true"
         className={cn(

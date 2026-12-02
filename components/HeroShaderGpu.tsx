@@ -15,14 +15,16 @@ export default function HeroShaderGpu({ onUnavailable }: { onUnavailable: () => 
         onReady={() => setReady(true)}
         onUnavailable={() => onUnavailable()}
       >
-        <Swirl colorA="#ffffff" colorB="#f0f0f0" detail={1.7} />
+        {/* Light-grey swirl with enough contrast to read as motion; the orange trail multiplies over it. */}
+        <Swirl colorA="#ffffff" colorB="#d4d6da" detail={1.7} speed={0.8} />
         <ChromaFlow
           baseColor="#ffffff"
           upColor="#F26522"
           downColor="#F26522"
           leftColor="#F26522"
           rightColor="#F26522"
-          momentum={13}
+          blendMode="multiply"
+          momentum={16}
           radius={3.5}
         />
         <FlutedGlass

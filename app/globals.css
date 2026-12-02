@@ -92,18 +92,28 @@
   }
 }
 
-/* ---------- Scroll reveal (progressive: content is visible without JS) ---------- */
+/* ---------- Scroll reveal (progressive: content is visible without JS) ----------
+   `html.js` is set by an inline script before first paint; RevealObserver adds `.is-visible`
+   as elements enter the viewport and `html.reveal-ready` once it is running. If the bundle is
+   slow or fails, the failsafe animation shows everything after 2.5s, so nothing stays hidden. */
 html.js [data-reveal] {
-  opacity: 0;
-  transform: translate3d(0, 24px, 0);
   transition:
     opacity 0.7s var(--ease),
     transform 0.7s var(--ease);
   transition-delay: var(--reveal-delay, 0ms);
 }
-html.js [data-reveal].is-visible {
-  opacity: 1;
-  transform: none;
+html.js [data-reveal]:not(.is-visible) {
+  opacity: 0;
+  transform: translate3d(0, 24px, 0);
+}
+html.js:not(.reveal-ready) [data-reveal] {
+  animation: revealFailsafe 0.6s var(--ease) 2.5s forwards;
+}
+@keyframes revealFailsafe {
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 /* ---------- Hero heading mask reveal ---------- */
@@ -127,13 +137,44 @@ html.js [data-reveal].is-visible {
     transform: none;
   }
 }
-/* Small screens: the hero heading is the LCP element, so it renders immediately (no entrance animation). */
-@media (max-width: 1023px) {
-  .mask-word {
-    overflow: visible;
+
+/* ---------- Hero backdrop (CSS fallback for the shader; transform-only drift) ---------- */
+.hero-float-a {
+  animation: heroFloatA 18s var(--ease) infinite alternate;
+}
+.hero-float-b {
+  animation: heroFloatB 23s var(--ease) infinite alternate;
+}
+.hero-float-c {
+  animation: heroFloatC 27s var(--ease) infinite alternate;
+}
+@keyframes heroFloatA {
+  to {
+    transform: translate3d(22%, 16%, 0) scale(1.08);
   }
-  .mask-word > span {
-    animation: none;
+}
+@keyframes heroFloatB {
+  to {
+    transform: translate3d(-20%, -14%, 0);
+  }
+}
+@keyframes heroFloatC {
+  from {
+    transform: translate3d(-18%, 10%, 0);
+  }
+  to {
+    transform: translate3d(16%, -12%, 0);
+  }
+}
+.hero-breathe {
+  animation: heroBreathe 14s var(--ease) infinite alternate;
+}
+@keyframes heroBreathe {
+  from {
+    transform: translate3d(-6%, -4%, 0) scale(1);
+  }
+  to {
+    transform: translate3d(6%, 5%, 0) scale(1.12);
   }
 }
 .fade-up {
@@ -148,6 +189,15 @@ html.js [data-reveal].is-visible {
   to {
     opacity: 1;
     transform: none;
+  }
+}
+.rise-in {
+  animation: riseIn 0.9s var(--ease) both;
+  animation-delay: var(--d, 0ms);
+}
+@keyframes riseIn {
+  from {
+    transform: translate3d(0, 24px, 0);
   }
 }
 .fade-in {
@@ -265,25 +315,74 @@ html.lenis body {
   display: none;
 }
 
-/* ---------- Reduced motion: show everything, move nothing ---------- */
+/* ---------- Glass (navigation bar + mobile sheet) ---------- */
+.glass {
+  --glass-bg: rgba(255, 255, 255, 0.55);
+  --glass-border: rgba(255, 255, 255, 0.6);
+  --glass-highlight: rgba(255, 255, 255, 0.7);
+  --glass-blur: 16px;
+  background-color: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    0 8px 32px rgba(17, 24, 39, 0.08);
+  transition:
+    background-color 0.4s var(--ease),
+    border-color 0.4s var(--ease),
+    box-shadow 0.4s var(--ease),
+    padding 0.4s var(--ease),
+    -webkit-backdrop-filter 0.4s var(--ease),
+    backdrop-filter 0.4s var(--ease);
+}
+.glass[data-scrolled='true'] {
+  --glass-blur: 24px;
+}
+.glass[data-tone='dark'] {
+  --glass-bg: rgba(17, 24, 39, 0.55);
+  --glass-border: rgba(255, 255, 255, 0.14);
+  --glass-highlight: rgba(255, 255, 255, 0.1);
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    0 8px 32px rgba(0, 0, 0, 0.24);
+}
+.glass-sheet {
+  --glass-bg: rgba(255, 255, 255, 0.72);
+  --glass-blur: 24px;
+}
+/* No backdrop-filter support: fall back to a near-solid fill so text stays readable. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass {
+    background-color: rgba(255, 255, 255, 0.92);
+  }
+  .glass[data-tone='dark'] {
+    background-color: rgba(17, 24, 39, 0.92);
+  }
+}
+
+/* ---------- Reduced motion (only when the OS asks): fade instead of move, stop loops ---------- */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
+  html {
     scroll-behavior: auto !important;
   }
-  html.js [data-reveal] {
-    opacity: 1;
+  html.js [data-reveal]:not(.is-visible) {
     transform: none;
+  }
+  .mask-word > span,
+  .fade-up {
+    animation-name: fadeIn;
   }
   .marquee-track,
   .screen-scroll,
   .orb-spin,
   .orb-spin-rev,
   .orb-float,
+  .hero-float-a,
+  .hero-float-b,
+  .hero-float-c,
+  .hero-breathe,
+  .rise-in,
   .caret {
     animation: none !important;
   }

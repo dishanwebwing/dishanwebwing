@@ -46,6 +46,8 @@ export function ServiceList({ services, headingLevel = 'h3' }: { services: Servi
           return (
             <li
               key={s.slug}
+              data-reveal
+              style={{ '--reveal-delay': `${Math.min(i, 6) * 60}ms` } as React.CSSProperties}
               className="border-b border-line"
               onPointerEnter={(e) => {
                 if (e.pointerType === 'mouse' && canHover()) setActive(i);

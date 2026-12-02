@@ -12,6 +12,7 @@ export function ScreensWall({ shots, className }: { shots: Shot[]; className?: s
   return (
     <div
       role="img"
+      data-nav-glass="dense"
       aria-label={`Websites we have built: ${shots.map((s) => s.name).join(', ')}`}
       className={cn('relative overflow-hidden rounded-card bg-[#ececee]', className)}
     >

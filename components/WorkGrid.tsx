@@ -45,7 +45,7 @@ export function WorkGrid({ projects, media }: { projects: Project[]; media: Reco
       </p>
 
       <LayoutGroup>
-        <m.ul layout className="mt-12 grid gap-x-6 gap-y-14 sm:grid-cols-2 xl:grid-cols-3">
+        <m.ul layout data-nav-glass="dense" className="mt-12 grid gap-x-6 gap-y-14 sm:grid-cols-2 xl:grid-cols-3">
           <AnimatePresence mode="popLayout" initial={false}>
             {visible.map((p, i) => (
               <m.li

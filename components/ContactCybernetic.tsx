@@ -4,7 +4,7 @@ import { AnimatePresence, m } from 'framer-motion';
 import { Check } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { contactOptions, type ContactOption } from '@/data/services';
-import { site, whatsappLink } from '@/data/site';
+import { site, socials, whatsappLink } from '@/data/site';
 import { cn } from '@/lib/cn';
 
 const HEADLINE = "let's build something\nthat grows.";
@@ -61,6 +61,8 @@ export function ContactCybernetic({
 }) {
   const sectionRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const columnRef = useRef<HTMLDivElement>(null);
+  const [shift, setShift] = useState(0);
   const [inView, setInView] = useState(false);
   const [near, setNear] = useState(false);
   const [services, setServices] = useState<ContactOption[]>([]);
@@ -122,6 +124,29 @@ export function ContactCybernetic({
     };
   }, [near, inView]);
 
+  // Desktop: the video covers the section anchored right/bottom. If the text column would reach the
+  // figure (it starts at ~43% of the frame width), slide the video right just enough to clear it.
+  useEffect(() => {
+    const section = sectionRef.current;
+    const column = columnRef.current;
+    if (!section || !column) return;
+    const FIGURE_LEFT = 0.43; // measured across every frame of contact-figure.mp4
+    const update = () => {
+      if (window.innerWidth < 1024) return setShift(0);
+      const W = section.clientWidth;
+      const H = Math.min(section.clientHeight, window.innerHeight);
+      const videoW = W / H > 16 / 9 ? W : (H * 16) / 9;
+      const figureLeft = W - videoW + FIGURE_LEFT * videoW;
+      const columnRight = column.getBoundingClientRect().right - section.getBoundingClientRect().left;
+      setShift(Math.round(Math.min(videoW * 0.3, Math.max(0, columnRight + 32 - figureLeft))));
+    };
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(section);
+    ro.observe(column);
+    return () => ro.disconnect();
+  }, []);
+
   // Phones/tablets (< 1024px): normal looping playback.
   useEffect(() => {
     const v = videoRef.current;
@@ -167,8 +192,9 @@ export function ContactCybernetic({
     <section
       ref={sectionRef}
       id="contact"
+      data-nav-glass="dense"
       aria-labelledby="contact-heading"
-      className="relative flex scroll-mt-0 flex-col overflow-x-hidden bg-white font-sans text-neutral-900 antialiased selection:bg-[#EAECE9] selection:text-[#1C2E1E] lg:block lg:min-h-screen"
+      className="relative flex flex-col overflow-x-hidden bg-white font-sans text-neutral-900 antialiased selection:bg-[#EAECE9] selection:text-[#1C2E1E] lg:block lg:min-h-screen lg:bg-[#eeeef8]"
     >
       {/* Background video */}
       <div className="pointer-events-none relative order-last aspect-square w-full overflow-hidden bg-neutral-50 md:aspect-video lg:absolute lg:inset-0 lg:z-0 lg:order-none lg:aspect-auto lg:h-full lg:bg-transparent">
@@ -180,13 +206,42 @@ export function ContactCybernetic({
           playsInline
           preload="auto"
           aria-hidden="true"
-          className="h-full w-full object-cover object-right lg:object-right-bottom"
+          // Desktop: covers the scene, anchored bottom-right, at most one screen tall. If the form makes the
+          // section taller, the space above is the section's #eeeef8 (the video's own background), so the
+          // figure keeps its scale instead of ballooning under the text.
+          className="block h-full w-full object-cover object-right lg:absolute lg:bottom-0 lg:left-0 lg:max-h-screen lg:object-right-bottom"
+          style={shift ? { objectPosition: `calc(100% + ${shift}px) 100%` } : undefined}
         />
+      </div>
+
+      {/* Footer line. Desktop: pinned to the bottom of the scene, in the text column (never over the figure).
+          Phones/tablets: centred under the video. */}
+      <div className="order-last px-6 py-6 lg:absolute lg:inset-x-0 lg:bottom-6 lg:z-10 lg:py-0">
+        <div className="mx-auto w-full max-w-7xl lg:px-6">
+          <div className="flex flex-col items-center gap-1 text-[13px] text-[#5A635A] sm:flex-row sm:justify-center sm:gap-4 lg:max-w-[26rem] lg:justify-between xl:max-w-[32rem]">
+            <p>© 2026 {site.name}</p>
+            <p className="flex items-center gap-2">
+              {socials.map((s, i) => (
+                <span key={s.label} className="flex items-center gap-2">
+                  {i > 0 && <span aria-hidden="true">·</span>}
+                  <a
+                    href={s.href}
+                    {...(s.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                    className="inline-flex min-h-[44px] items-center hover:text-[#1C2E1E] lg:min-h-0"
+                  >
+                    {s.label}
+                  </a>
+                </span>
+              ))}
+            </p>
+          </div>
+        </div>
       </div>
 
       {/* Content */}
       <div className="relative z-10 order-first flex w-full flex-col bg-white pb-8 lg:order-none lg:min-h-screen lg:bg-transparent lg:pb-0">
-        <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-6 py-12">
+        <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-6 py-12 lg:pb-20">
+          <div ref={columnRef} className="w-full lg:max-w-[26rem] xl:max-w-[32rem]">
           <m.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.6 }}>
             <Heading
               id="contact-heading"
@@ -232,7 +287,7 @@ export function ContactCybernetic({
                       onClick={() => toggle(opt)}
                       whileTap={{ scale: 0.96 }}
                       className={cn(
-                        'flex items-center gap-2 rounded-full px-5 py-2.5 text-[15px] font-medium transition-colors duration-200',
+                        'flex items-center gap-2 rounded-full px-5 py-3 text-sm font-medium transition-colors duration-200',
                         on
                           ? 'transform bg-[#1C2E1E] text-white shadow-md shadow-emerald-950/5'
                           : 'border border-[#F1F3F1] bg-white text-[#1C2E1E] hover:bg-[#F1F3F1]/55',
@@ -391,20 +446,8 @@ export function ContactCybernetic({
               )}
             </AnimatePresence>
 
-            <p className="mt-8 flex flex-wrap items-center gap-x-2 text-[13px] text-[#5A635A]">
-              <a href={`mailto:${site.email}`} className="inline-flex min-h-[44px] items-center hover:text-[#1C2E1E]">
-                {site.email}
-              </a>
-              <span aria-hidden="true">·</span>
-              <a href={waText(services)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[44px] items-center hover:text-[#1C2E1E]">
-                {site.phoneDisplay}
-              </a>
-              <span aria-hidden="true">·</span>
-              <a href={site.instagramUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[44px] items-center hover:text-[#1C2E1E]">
-                @{site.instagramHandle}
-              </a>
-            </p>
           </m.div>
+          </div>
         </div>
       </div>
     </section>

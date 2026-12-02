@@ -24,7 +24,7 @@ export function Intro({ images, phones, shot }: Props) {
         <h2 id="intro-heading" data-reveal style={delay(80)} className="h2 mt-8 max-w-[24ch] text-ink">
           {intro.heading}
         </h2>
-        <div className="mt-12 grid gap-8 sm:mt-16 lg:grid-cols-[26%_minmax(0,1fr)_48%] lg:items-end lg:gap-8">
+        <div data-nav-glass="dense" className="mt-12 grid gap-8 sm:mt-16 lg:grid-cols-[26%_minmax(0,1fr)_48%] lg:items-end lg:gap-8">
           <div data-reveal style={delay(120)} className="hidden lg:block lg:self-start">
             {images.a ? (
               <PhotoPanel src={images.a} alt="Dishan Web Wing studio" sizes="26vw" effect="parallax" className="aspect-[438/346]" />

@@ -62,8 +62,8 @@ export function mediaMap(slugs: string[]): Record<string, ProjectMedia> {
   return Object.fromEntries(slugs.map((s) => [s, projectMedia(s)]));
 }
 
-/** Client screenshot used inside the "discovery journey" illustration (a beach resort, to match its search). */
-export const JOURNEY_SLUG = 'gokarna-samudra';
+/** Client screenshot used inside the "discovery journey" illustration (a light one, so the glass nav stays readable over it). */
+export const JOURNEY_SLUG = 'jiana-suites';
 
 /** Phone screenshots of client sites, for the phone showcase. */
 export function mobileShots(slugs: string[]) {

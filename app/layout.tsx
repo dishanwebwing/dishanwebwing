@@ -1,8 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { IBM_Plex_Mono, Inter, Inter_Tight } from 'next/font/google';
-import { Footer } from '@/components/Footer';
+import { FooterLine } from '@/components/FooterLine';
 import { JsonLd } from '@/components/JsonLd';
-import { Marquee } from '@/components/Marquee';
 import { Nav } from '@/components/Nav';
 import { Providers } from '@/components/Providers';
 import { RevealObserver } from '@/components/RevealObserver';
@@ -84,8 +83,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Providers>
           <Nav logoSrc={logoSrc} />
           <main id="main">{children}</main>
-          <Marquee />
-          <Footer logoSrc={logoSrc} />
+          <FooterLine />
         </Providers>
         <RevealObserver />
         <SmoothScroll />

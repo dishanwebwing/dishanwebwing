@@ -113,7 +113,7 @@ export default function CaseStudyPage({ params }: Params) {
         </dl>
       </header>
 
-      <div className="container-site mt-12 sm:mt-16">
+      <div data-nav-glass="dense" className="container-site mt-12 sm:mt-16">
         <BrowserFrame url={project.url} className="shadow-[0_40px_80px_-40px_rgba(17,24,39,.35)]">
           <div className="screen-viewport relative aspect-[16/10] overflow-hidden bg-soft [container-type:size]">
             <ProjectScreen project={project} media={media} scroll priority sizes="(min-width:1440px) 1344px, 100vw" />

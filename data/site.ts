@@ -92,7 +92,6 @@ export const home = {
     /** The line break is kept on larger screens. */
     body: ['Tell us about your business and goals,', 'and we’ll get back to you within one working day.'],
   },
-  marquee: ['Book a free audit', 'Start a project'],
 } as const;
 
 export const about = {

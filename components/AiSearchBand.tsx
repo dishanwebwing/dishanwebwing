@@ -4,7 +4,7 @@ import { home } from '@/data/site';
 export function AiSearchBand() {
   const { aiSearch } = home;
   return (
-    <section aria-labelledby="ai-heading" data-nav-tone="dark" className="on-dark bg-ink py-24 text-white sm:py-32">
+    <section aria-labelledby="ai-heading" data-nav-theme="dark" className="on-dark bg-ink py-24 text-white sm:py-32">
       <div className="container-site grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
         <div>
           <h2 id="ai-heading" data-reveal className="h2 max-w-[14ch]">

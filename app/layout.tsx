@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { IBM_Plex_Mono, Inter, Inter_Tight } from 'next/font/google';
+import Script from 'next/script';
 import { FooterLine } from '@/components/FooterLine';
 import { JsonLd } from '@/components/JsonLd';
 import { Nav } from '@/components/Nav';
@@ -67,6 +68,19 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${inter.variable} ${interTight.variable} ${plexMono.variable}`} suppressHydrationWarning>
       <head>
+        {/* Google tag (gtag.js) */}
+        <Script
+          src="https://www.googletagmanager.com/gtag/js?id=G-MDN18RS4KN"
+          strategy="afterInteractive"
+        />
+        <Script id="google-analytics" strategy="afterInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', 'G-MDN18RS4KN');
+          `}
+        </Script>
         <script
           // Enables scroll-reveal styles only when JS runs, so content is never hidden without it.
           dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }}

@@ -217,6 +217,39 @@ export const projects: Project[] = [
       'A dedicated real-estate project website for Srijan Spacia, built around structured project information, responsive presentation and a convenient enquiry experience for prospective buyers.',
     brief: 'Organise the project information clearly and make enquiring effortless for prospective buyers on any device.',
   },
+  {
+    slug: 'goodearth-kolkata',
+    name: 'Good Earth Kolkata',
+    industry: 'Real Estate',
+    services: ['website', 'googleAds', 'metaAds'],
+    url: 'https://www.goodearth-kolkata.in/',
+    summary:
+      'For Good Earth Kolkata, we built a dedicated project website and ran competitor analysis against neighbouring developments in the same price range to position the offer clearly, alongside Google and Meta ads built to rank and convert genuine home buyers into enquiries.',
+    brief:
+      'Help the real-estate project stand out against competing developments in the same area and price range, and turn buyer interest into qualified enquiries.',
+  },
+  {
+    slug: 'nirvana-realty',
+    name: 'Nirvana Realty',
+    industry: 'Real Estate',
+    services: ['website', 'googleAds', 'metaAds'],
+    url: 'https://www.nirvana-realty.in/',
+    summary:
+      'A custom website and lead-focused paid campaign system for Nirvana Realty. Grounded in competitor analysis of comparable projects in the same area and price range, the website and Google and Meta ads are built to reach genuine home buyers and generate enquiries.',
+    brief:
+      'Reach prospective home buyers comparing similar developments in the same price tier and guide them into direct project enquiries.',
+  },
+  {
+    slug: 'majestique-rhythm-county',
+    name: 'Majestique Rhythm County',
+    industry: 'Real Estate',
+    services: ['website', 'googleAds', 'metaAds'],
+    url: 'https://www.majestique-rhythmcounty.in/',
+    summary:
+      'We built the project website for Majestique Rhythm County after analysing competing developments in the same area and price range, pairing clear project presentation with Google and Meta ads built to rank for buyer searches and convert genuine home-buyer leads.',
+    brief:
+      'Position the project effectively against nearby alternatives in the same price range and build a reliable path from search and social ads to genuine buyer leads.',
+  },
 ];
 
 /** Order of the laptop showcase on the home page. */
